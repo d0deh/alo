@@ -1,0 +1,12 @@
+.env*
+!.env.example
+.dev.vars*
+node_modules/
+.lab/
+.wrangler/
+dist/
+coverage/
+browser-test-failure.png
+docs/images/raw/
+*.log
+.DS_Store

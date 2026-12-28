@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "alo",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Private app: nothing about a request is ever recorded.
+  "observability": {"enabled": false},
+  // The Worker answers /api/* and anything that is not a file. Files get their headers from dist/_headers,
+  // which the build copies from public/: Cloudflare never applies it to the Worker's own answers.
+  "assets": {"directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"]},
+  // Not remote: running locally can never spend the real allowance.
+  "ai": {"binding": "AI", "remote": false},
+  "durable_objects": {"bindings": [{"name": "GUARD", "class_name": "Guard"}]},
+  "exports": {"Guard": {"type": "durable-object", "storage": "sqlite"}},
+  "secrets": {"required": ["PASSCODE", "COOKIE_KEY", "GEMINI_API_KEY"]}
+}

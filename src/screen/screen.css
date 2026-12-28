@@ -1,0 +1,158 @@
+/*
+ * For two strangers sharing one phone. Feels like picking up a receiver. Sits beside the Western
+ * Electric Princess telephone: one enamel colour, one coiled cord.
+ */
+@font-face {
+  font-family: "Readex Pro";
+  src: url("/fonts/ReadexPro.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+.stage {
+  /* The colours are in looks.ts: people choose them. */
+  --s: 17px; --m: 22px; --l: 34px; --edge: 24px; --gap: 12px; --tall: 68px;
+  --side: max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right));
+  --above: max(var(--edge), env(safe-area-inset-top));
+  --below: max(var(--edge), env(safe-area-inset-bottom));
+
+  position: fixed; inset: 0; block-size: 100dvh; overflow: hidden;
+  font: 400 var(--s)/1.5 "Readex Pro", sans-serif;
+  /* Colours whatever shows around the screen while a phone keyboard slides in. */
+  box-shadow: 0 0 0 100vmax var(--ground);
+  -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent;
+}
+@media (max-height: 639px) { .stage { --tall: 56px; } .stage .foot { padding-block-start: 8px; } }
+@media (max-width: 359px) { .stage { --s: 16px; --m: 20px; --l: 28px; --edge: 20px; } }
+.stage[data-shape="flat"] { --s: 16px; --m: 19px; --l: 26px; --edge: 16px; --gap: 6px; }
+.stage[data-shape="wide"] { --s: 20px; --m: 28px; --l: 48px; --edge: 56px; --gap: 16px; }
+
+.stage *, .stage ::after { box-sizing: border-box; margin: 0; }
+.stage [hidden] { display: none !important; }
+.stage canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.stage :lang(ar) { line-height: 1.7; }
+.deep { --ground: var(--deep); --ink: var(--on-deep); color: var(--ink); }
+.pale { --ground: var(--pale); --ink: var(--on-pale); color: var(--ink); }
+
+/* The words. Each half ends at the line; the canvas underneath paints the ground. */
+.half { position: absolute; inset-inline: 0; overflow: hidden; padding-inline: var(--side); }
+.far.half { inset-block-start: 0; block-size: var(--seam); padding-block-start: calc(var(--above) + var(--head)); }
+.near.half { inset-block: var(--seam) 0; padding-block-end: var(--foot); }
+.text { position: relative; block-size: 100%; display: flex; flex-direction: column; gap: var(--gap); padding-block-start: var(--band); }
+/* What was said stands at the reader's own edge, away from the cord. The translation stands at the cord. */
+.small, .told.outer { margin-block-start: auto; }
+.stage:not(.facing) .far .text { flex-direction: column-reverse; padding-block: 0 var(--band); }
+.stage:not(.facing) .far :is(.small, .told.outer) { margin-block: 0 auto; }
+.facing .far .text, .facing .head { rotate: 180deg; }
+
+.told { display: flex; flex-direction: column; gap: 4px; max-inline-size: 22em; }
+.call { font-size: var(--l); font-weight: 500; line-height: 1.25; text-wrap: balance; }
+.call:lang(ar) { line-height: 1.6; }
+.far .told.outer .call { font-size: var(--m); }
+.note { text-wrap: pretty; }
+.note a { position: relative; color: inherit; text-underline-offset: 4px; }
+.note a::after { content: ""; position: absolute; inset: -10px -8px; }
+
+.words { flex: none; overflow: hidden; overflow-anchor: none; }
+.words p { overflow-wrap: break-word; text-wrap: pretty; }
+/* The lines are measured by the paragraph's own height. Arabic's would be set again on what is inside it. */
+.stage .words :is(span, bdo) { line-height: inherit; }
+/* A phone number stays in one piece, unless it is wider than the line. */
+.words .number { display: inline-block; max-inline-size: 100%; }
+.large p { font-weight: 500; }
+.large:lang(en) p { letter-spacing: -.01em; }
+.words.long { mask-image: linear-gradient(transparent 3px, #000 6px, #000 calc(100% - var(--glimpse)), transparent); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; position: relative; padding-inline-end: 16px; }
+.words i { display: none; }
+.words.long i { display: block; position: absolute; inset-block-start: 0; inset-inline-end: 0; inline-size: 4px; border-radius: 4px; background: var(--ink); }
+.large p { transition: opacity .15s; }
+.large.past p { opacity: .68; }
+.words.long::-webkit-scrollbar { display: none; }
+.stage[data-shape="wide"] .words:not(.long) p { max-inline-size: 26ch; }
+.stage[data-shape="wide"] .small:not(.long) p { max-inline-size: 48ch; }
+
+.soon { position: absolute; inset-block-start: 14px; inset-inline-end: 0; font-weight: 500; }
+.stage:not(.facing) .far .soon { inset-block: auto 14px; }
+
+/* Buttons, on the near side only. */
+.head { position: absolute; inset-block-start: 0; inset-inline: 0; padding: var(--above) var(--side) 8px; font-weight: 500; }
+.facing .head { padding-block: 8px var(--above); inset-block-start: 0; }
+.foot { position: absolute; inset-block-end: 0; inset-inline: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px var(--side) var(--below); }
+.foot .backup { font-weight: 500; }
+.row { display: flex; align-items: center; gap: 8px; }
+/* Before a conversation these stand above the main button, out of the way of the thumb that starts it. */
+.before .row { order: -1; }
+.row > .icon:nth-last-child(2) { margin-inline-start: auto; }
+.row > .icon[hidden] + .icon { margin-inline-start: auto; }
+
+.stage button { font: inherit; font-weight: 500; line-height: 1.3; color: var(--ink); background: none; border: 2px solid var(--ink); border-radius: 999px;
+  min-block-size: 48px; padding: 6px 24px; cursor: pointer; touch-action: manipulation; }
+.stage button.main { inline-size: 100%; max-inline-size: 420px; min-block-size: var(--tall); font-size: var(--m); color: var(--ground); background: var(--ink); }
+.stage button.icon { inline-size: 48px; padding: 0; border-color: transparent; display: grid; place-items: center; }
+.stage button.icon svg { inline-size: 28px; block-size: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.stage button.hear { position: relative; min-block-size: 0; padding: 0; margin-inline-start: .35em; border: 0; vertical-align: -.14em; font-size: inherit; line-height: 1; transition: opacity .15s; }
+.stage button.hear::after { content: ""; position: absolute; inset: -14px; }
+.stage button.hear svg { display: block; inline-size: .85em; block-size: .85em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Sound comes out towards the end of the line. */
+.stage button.hear:lang(ar) svg { scale: -1 1; }
+.stage button.hear[inert] { opacity: 0; }
+.stage button { transition: translate 90ms; }
+.stage button:active { translate: 0 2px; }
+@media (prefers-reduced-motion: reduce) { .stage button:active { translate: none; } }
+.stage button[aria-disabled="true"] { cursor: default; color: var(--ink); background: none; translate: none; }
+.stage :is(button, a, input, .words):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 999px; }
+.stage .words:focus-visible { outline-offset: -3px; border-radius: 0; }
+
+.passcode { display: flex; flex-direction: column; gap: 8px; max-inline-size: 420px; }
+.passcode label { font-size: var(--m); font-weight: 500; }
+.passcode div { display: flex; flex-wrap: wrap; gap: 8px; }
+.passcode input { flex: 1 1 140px; min-inline-size: 0; min-block-size: 56px; padding: 0 20px; font: inherit; font-size: max(16px, var(--m)); line-height: 1.3;
+  color: var(--ink); background: none; border: 2px solid var(--ink); border-radius: 999px; }
+.passcode input:focus-visible { outline-offset: 2px; }
+.stage .passcode button { min-block-size: 56px; color: var(--ground); background: var(--ink); }
+
+/* A phone on its side, or a small laptop: little height, so the buttons stand beside the words. */
+.stage[data-shape="flat"]:not(.tight) .foot:not(.asking) { inset-inline: auto 0; padding-block-start: 12px; padding-inline-start: 0; }
+.stage[data-shape="flat"]:not(.tight) .near.half:not(.asking) { padding-block-end: var(--below); padding-inline-end: calc(var(--foot-wide) + 24px); }
+.stage[data-shape="flat"]:not(.tight) .foot:not(.asking) button.main { inline-size: 260px; }
+.stage[data-shape="flat"]:not(.tight) .told { max-inline-size: 34em; }
+
+.stage.close[data-shape]:not(.tight) .foot:not(.asking) { inset-block: var(--under) auto; inset-inline: 0 auto; padding-block-start: 24px; padding-inline-start: var(--side); }
+
+/* Zoomed in until the words no longer fit: everything in one column that scrolls, the buttons always in reach. */
+.stage.tight { overflow-y: auto; display: flex; flex-direction: column; background: var(--ground); }
+.tight canvas { display: none; }
+.tight .half[class] { position: static; block-size: auto; overflow: visible; padding-block: 24px; background: var(--ground); transform: none !important; }
+.tight .far.half[class] { padding-block-start: max(24px, env(safe-area-inset-top)); }
+.tight .near.half[class] { flex: 1 0 auto; }
+.tight .text { block-size: auto; padding-block: 0 !important; }
+.stage.tight .foot[class] { position: sticky; inset-block-end: 0; padding-block-start: 12px; background: var(--ground); }
+/* The buttons would leave room for one line. */
+@media (max-height: 240px) { .stage.tight .foot[class] { position: static; } }
+
+/* The settings, over the near side. Its upper edge is the cord. */
+.stage .settings { position: fixed; inset: auto 0 0; inline-size: 100%; max-inline-size: 520px; max-block-size: 100dvh; margin-inline: auto; overflow: hidden auto; overscroll-behavior: contain;
+  padding: 24px var(--side) var(--below); flex-direction: column; gap: 20px; color: var(--ink); background: var(--ground); border: solid var(--ink); border-width: 9px 0 0; outline: none; }
+.stage .settings[open] { display: flex; }
+.settings::backdrop { background: rgb(0 0 0 / .45); }
+.settings fieldset { min-inline-size: 0; padding: 0; border: 0; }
+.settings legend { padding: 0; margin-block-end: 8px; font-weight: 500; }
+.settings fieldset div { display: flex; gap: 8px; }
+.settings label { position: relative; flex: 1 1 0; cursor: pointer; }
+.settings input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+.settings label span { display: grid; place-items: center; min-block-size: 48px; padding: 4px 8px; line-height: 1.3; text-align: center; border: 2px solid var(--ink); border-radius: 999px; }
+.settings input:checked + span { color: var(--ground); background: var(--ink); font-weight: 500; }
+.stage .settings input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+.settings .colours label { flex: none; margin-inline-end: 8px; }
+.settings .colours span, .settings .colours input:checked + span { inline-size: 52px; block-size: 52px; border-color: transparent; background: linear-gradient(var(--deep) 50%, var(--pale) 50%) content-box; padding: 4px; }
+.settings .colours span::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; }
+.settings .colours input:checked + span { border: 3px solid var(--ink); }
+.settings .more { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.stage .settings .more > * { min-block-size: 44px; padding: 0; display: flex; align-items: center; font-weight: 400; color: inherit; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+.stage .settings .main { flex: none; max-inline-size: none; min-block-size: 56px; }
+
+/* Seen only when ALO has not started after ten seconds: no network, or a browser too old to read it. */
+.late { padding: 24px; margin-block-start: env(safe-area-inset-top); font: 400 20px/1.6 "Readex Pro", sans-serif; visibility: hidden; animation: late 0s 10s forwards; }
+.late + .late { margin-block-start: 0; }
+@keyframes late { to { visibility: visible; } }
+
+.unseen { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
